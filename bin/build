@@ -23,7 +23,6 @@ cd "$(dirname "$0")/.."
 
 IMAGE="ghcr.io/cupatea/online"
 CADDY_VERSION="$(cat .caddy-version)"
-# .ruby-version is in mise/rbenv format ("ruby-4.0.2"); strip the `ruby-` prefix.
 RUBY_VERSION="$(cat .ruby-version | sed 's/^ruby-//')"
 PUBLISH=0
 
