@@ -8,8 +8,9 @@ Each service you add through the UI gets:
 - A real Let's Encrypt certificate, obtained via the ACME DNS-01 challenge
   through Cloudflare (works even when the host has no public ingress).
 - A reverse proxy from `https://<your-hostname>` to `localhost:<port>` on the
-  host.
-- Live reload — no restarts, no dropped connections.
+  host. WebSockets (`wss://<your-hostname>`) are proxied too — no extra setup.
+- Live reload — no restarts, no dropped connections. Open WebSockets survive
+  a config push for up to 5 minutes before Caddy closes them.
 
 ## Architecture
 

@@ -88,7 +88,9 @@ class CaddyPublisher
         lines << "# #{s.name}"
         lines << "#{s.hostname} {"
         lines << "    import cloudflare_tls"
-        lines << "    reverse_proxy #{s.upstream}"
+        lines << "    reverse_proxy #{s.upstream} {"
+        lines << "        stream_close_delay 5m"
+        lines << "    }"
         lines << "}"
       end
 
