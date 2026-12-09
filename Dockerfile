@@ -22,7 +22,11 @@ FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 WORKDIR /rails
 
 # ca-certificates lets Caddy reach Cloudflare and Let's Encrypt.
+# The upgrade pulls in Debian security fixes the ruby base image hasn't been
+# rebuilt with yet (glibc, openssl, …). The release workflow rebuilds this
+# stage without cache so every release gets the current ones.
 RUN apt-get update -qq && \
+    apt-get upgrade -y --no-install-recommends && \
     apt-get install --no-install-recommends -y curl libjemalloc2 sqlite3 ca-certificates && \
     ln -s /usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2 /usr/local/lib/libjemalloc.so && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives

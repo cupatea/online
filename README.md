@@ -231,12 +231,29 @@ The volume survives upgrades, so settings, services, the auto-generated
 
 ## Releasing a new image
 
-Builds happen locally — no CI. Two pinned-version files at the repo root:
+Three pinned-version files at the repo root:
 
-- `VERSION` — this app's version (`vMAJOR.MINOR.PATCH`). Auto-bumped on
-  `--publish` (PATCH+1) and committed as `vX.Y.Z`.
+- `VERSION` — this app's version (`vMAJOR.MINOR.PATCH`). Bumped and
+  committed as `vX.Y.Z` on every release.
+- `.ruby-version` — the Ruby version of the base image.
 - `.caddy-version` — the Caddy version baked into the image. Edit by hand
   when you want to upgrade.
+
+### On GitHub (Release workflow)
+
+```bash
+gh workflow run release.yml               # PATCH+1
+gh workflow run release.yml -f bump=minor # or major
+gh run watch
+git pull                                  # fetch the vX.Y.Z commit
+```
+
+Or **Actions → Release → Run workflow** in the browser. It bumps `VERSION`,
+commits it to `main`, builds `linux/amd64` and `linux/arm64` on native
+runners, and pushes `:latest` + `:vX.Y.Z` to GHCR. Running it again on a
+version commit rebuilds that version instead of bumping.
+
+### Locally (`bin/build`)
 
 ```bash
 # One-time auth (token needs the write:packages scope)
@@ -251,9 +268,11 @@ bin/build --publish
 
 The publish path tags both `:latest` and the new `:vX.Y.Z` from VERSION. Set
 `PLATFORMS=linux/amd64,linux/arm64` if you also need arm64 (slow on x86
-hosts — uses QEMU emulation).
+hosts — uses QEMU emulation). Push the version commit afterwards, or the next
+Release run bumps from the old `VERSION`.
 
-To bump Caddy: edit `.caddy-version`, commit, then `bin/build --publish`.
+To bump Caddy or Ruby: edit `.caddy-version` or `.ruby-version` (and run
+`bundle install` for Ruby), commit, then release.
 
 ## How the admin pushes config
 
@@ -320,10 +339,13 @@ boundary as the SQLite DB it came from.
 
 ## Security notes
 
-- The admin UI has no auth. The boundary is your private network — anyone
-  who can reach `<host>:3003` can edit settings. If that's not OK, restrict
-  network access (Tailscale ACLs, firewall) or front the admin app with
-  HTTP basic auth.
+- The admin UI is behind the [admin password](#admin-password): every admin
+  page and every `POST`, `PATCH`/`PUT`, and `DELETE` needs a session, which
+  expires after 30 minutes. Sign-in is limited to 5 attempts a minute.
+- Whoever opens `/admin/login` first sets that password, so set it right after
+  the first start, before anyone else can reach `<host>:3003`.
+- The password is a second layer, not the boundary. Keep the admin port on
+  your private network (Tailscale ACLs, firewall).
 - The dashboard (`<host>:3004`) is the surface that's safe to expose publicly:
   it only links out to your services and can't reach any admin or settings
   route. Keep the admin port (`3003`) off any public hostname.
