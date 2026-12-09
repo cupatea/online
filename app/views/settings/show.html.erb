@@ -50,6 +50,20 @@
     </div>
   </fieldset>
 
+  <fieldset class="presets">
+    <legend>Access</legend>
+
+    <div>
+      <%= f.label :blocked_client_networks, "Blocked client networks" %>
+      <%= f.text_area :blocked_client_networks, rows: 3, class: "mono", placeholder: "192.0.2.0/24\n2001:db8::/32" %>
+      <p class="help">
+        One IPv4/IPv6 address or CIDR range per line, e.g. <span class="mono">192.0.2.0/24</span> or <span class="mono">2001:db8::/32</span>.
+        Requests from these networks get the connection closed with no response, on every site. Matched against the connecting address, not forwarded headers.
+        Leave empty to serve everyone.
+      </p>
+    </div>
+  </fieldset>
+
   <div>
     <%= f.submit "Save settings" %>
   </div>

@@ -69,6 +69,8 @@ class CaddyPublisher
       # serve nothing on 80/443, which is the right state during setup.
       return "" unless setting.complete?
 
+      blocked = setting.blocked_client_cidrs
+
       lines = []
       lines << "{"
       lines << "    admin localhost:2019"
@@ -83,11 +85,23 @@ class CaddyPublisher
       lines << "    }"
       lines << "}"
 
+      # Requests from blocked client networks get the connection closed with
+      # no response, on every site. Only emitted when the list is non-empty,
+      # so the Caddyfile is unchanged for setups that don't use it.
+      if blocked.any?
+        lines << ""
+        lines << "(blocked_clients) {"
+        lines << "    @blocked remote_ip #{blocked.join(" ")}"
+        lines << "    abort @blocked"
+        lines << "}"
+      end
+
       sites.each do |s|
         lines << ""
         lines << "# #{s.name}"
         lines << "#{s.hostname} {"
         lines << "    import cloudflare_tls"
+        lines << "    import blocked_clients" if blocked.any?
         lines << "    reverse_proxy #{s.upstream} {"
         lines << "        stream_close_delay 5m"
         lines << "    }"

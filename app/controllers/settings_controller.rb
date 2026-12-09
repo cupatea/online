@@ -29,7 +29,7 @@ class SettingsController < ApplicationController
   end
 
   def setting_params
-    params.require(:setting).permit(:acme_email, :cloudflare_token, :upstream_hosts, :base_domains)
+    params.require(:setting).permit(:acme_email, :cloudflare_token, :upstream_hosts, :base_domains, :blocked_client_networks)
   end
 
   def cloudflare_token_change_authorized?
