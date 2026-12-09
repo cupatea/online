@@ -5,6 +5,11 @@ class CaddyPublisherTest < ActiveSupport::TestCase
     {
         admin localhost:2019
         email admin@example.com
+        servers {
+            timeouts {
+                write_idle -1s
+            }
+        }
     }
 
     (cloudflare_tls) {
@@ -55,6 +60,11 @@ class CaddyPublisherTest < ActiveSupport::TestCase
       {
           admin localhost:2019
           email admin@example.com
+          servers {
+              timeouts {
+                  write_idle -1s
+              }
+          }
       }
 
       (cloudflare_tls) {

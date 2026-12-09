@@ -75,6 +75,14 @@ class CaddyPublisher
       lines << "{"
       lines << "    admin localhost:2019"
       lines << "    email #{setting.acme_email}"
+      # Caddy 2.11.6+ aborts a response that makes no write progress for 1m.
+      # Media players stop reading once their buffer is full, which would cut
+      # paused streams; -1s keeps the pre-2.11.6 no-limit behaviour.
+      lines << "    servers {"
+      lines << "        timeouts {"
+      lines << "            write_idle -1s"
+      lines << "        }"
+      lines << "    }"
       lines << "}"
       lines << ""
       lines << "(cloudflare_tls) {"
