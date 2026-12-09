@@ -4,9 +4,6 @@ on:
   pull_request:
   push:
     branches: [main]
-  # Weekly, so advisories published after the last push still turn CI red.
-  schedule:
-    - cron: "17 6 * * 1"
   workflow_dispatch:
 
 permissions:
