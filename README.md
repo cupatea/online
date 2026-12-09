@@ -253,10 +253,6 @@ commits it to `main`, builds `linux/amd64` and `linux/arm64` on native
 runners, and pushes `:latest` + `:vX.Y.Z` to GHCR. Running it again on a
 version commit rebuilds that version instead of bumping.
 
-The **CI** workflow runs on every PR and push to `main`: tests, a gem
-vulnerability audit (bundler-audit), Brakeman, and an amd64 image build that
-pushes nothing.
-
 ### Locally (`bin/build`)
 
 ```bash
